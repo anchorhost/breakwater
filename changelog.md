@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.4 (2026-11-29)
 
 * **Forms submitted via `form.submit()` or dropdowns no longer send stale timing and interaction counts.** Gravity Forms 2.9+ buttons submit with `form.submit()` (bypassing the DOM `submit` event), and dropdown/radio/autofill forms that fired no `input` event posted the `bw_meta` value written at page load (`e < 100ms, i = 0, k = 0`), causing real visitors to score `too_fast` + `no_interaction`. The page script now keeps hidden `bw_meta` inputs updated on pointer, touch, click, keyboard and `change` events.
 * **Consent auto-blockers, REST API restrictions and OptimizePress blank templates no longer block Breakwater.** The page script tag now carries `data-cmp-ab="1"`, `data-cookieconsent="ignore"` and `data-ot-ignore` so consent auto-blockers (iubenda/consentmanager, Cookiebot, OneTrust) do not disable it as an unknown tracking script. Breakwater also exempts its stateless `GET /breakwater/v1/challenge` endpoint from Perfmatters' "Disable REST API" and other `rest_authentication_errors` blockers, and allows its script on OptimizePress 3 blank templates.
