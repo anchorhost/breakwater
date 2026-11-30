@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.5 (2026-11-30)
 
 * **Contact Form 7 submissions are no longer falsely flagged by WordPress's disallowed comment keys list.** Contact Form 7 copies every non-underscore `POST` field into its posted data before running `wpcf7_disallowed_list`, so sites with a broad disallowed-keys list (for example containing `,"`) matched the JSON inside Breakwater's hidden `bw_meta` field and rejected every form submission as spam. Breakwater now strips its own hidden fields (`bw_token`, `bw_meta`, `bw_url`) from `wpcf7_posted_data`, keeping them out of CF7's disallowed-list check and third-party CF7 storage/webhook add-ons while Breakwater continues to read them from `$_POST`.
 
