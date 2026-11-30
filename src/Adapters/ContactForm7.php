@@ -20,6 +20,9 @@ final class ContactForm7 extends Adapter {
     /** Form-tag types whose answer can't be given twice or doesn't belong in a replay. */
     private const NOT_REPLAYED = [ 'captchar', 'captchac' ];
 
+    /** Hidden fields Breakwater injects into forms, stripped from CF7's posted data. */
+    private const OWN_FIELDS = [ 'bw_token', 'bw_meta', 'bw_url' ];
+
     /** This request's held row, for linking the spam message Flamingo saves for it. */
     private static int $log_id = 0;
 
@@ -30,9 +33,27 @@ final class ContactForm7 extends Adapter {
     public function keepsSpam(): bool { return class_exists( 'Flamingo_Inbound_Message' ); }
 
     public function register(): void {
+        add_filter( 'wpcf7_posted_data', $this->stripOwnFields( ... ), 1, 1 );
         add_filter( 'wpcf7_spam', $this->check( ... ), 99, 2 );
         add_action( 'wpcf7_after_flamingo', $this->link( ... ), 10, 1 );
         add_action( 'transition_post_status', $this->statusChanged( ... ), 10, 3 );
+    }
+
+    /**
+     * Drop Breakwater's own hidden inputs from CF7's posted data before wpcf7_spam and form
+     * add-ons see them. CF7 keeps every non-underscore POST field in posted_data, so a site's
+     * WordPress disallowed-keys list (e.g. a punctuation entry such as `,"`) can otherwise match
+     * the JSON in bw_meta and mark every submission as spam. Breakwater reads $_POST directly,
+     * so its own check is unaffected.
+     */
+    private function stripOwnFields( mixed $data ): mixed {
+        if ( ! is_array( $data ) ) {
+            return $data;
+        }
+        foreach ( self::OWN_FIELDS as $field ) {
+            unset( $data[ $field ] );
+        }
+        return $data;
     }
 
     /**

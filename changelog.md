@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+* **Contact Form 7 submissions are no longer falsely flagged by WordPress's disallowed comment keys list.** Contact Form 7 copies every non-underscore `POST` field into its posted data before running `wpcf7_disallowed_list`, so sites with a broad disallowed-keys list (for example containing `,"`) matched the JSON inside Breakwater's hidden `bw_meta` field and rejected every form submission as spam. Breakwater now strips its own hidden fields (`bw_token`, `bw_meta`, `bw_url`) from `wpcf7_posted_data`, keeping them out of CF7's disallowed-list check and third-party CF7 storage/webhook add-ons while Breakwater continues to read them from `$_POST`.
+
 ## 0.6.4 (2026-11-29)
 
 * **Forms submitted via `form.submit()` or dropdowns no longer send stale timing and interaction counts.** Gravity Forms 2.9+ buttons submit with `form.submit()` (bypassing the DOM `submit` event), and dropdown/radio/autofill forms that fired no `input` event posted the `bw_meta` value written at page load (`e < 100ms, i = 0, k = 0`), causing real visitors to score `too_fast` + `no_interaction`. The page script now keeps hidden `bw_meta` inputs updated on pointer, touch, click, keyboard and `change` events.
